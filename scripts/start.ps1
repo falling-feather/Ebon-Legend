@@ -15,15 +15,15 @@ function Write-Step($msg) {
 Set-Location (Split-Path -Parent $MyInvocation.MyCommand.Path)
 Set-Location ..
 
-Write-Step "环境检查"
+Write-Step "Check environment"
 if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
-  throw "未找到 Node.js，请先安装 Node.js (建议 LTS)。"
+  throw "Node.js not found. Please install Node.js (LTS recommended)."
 }
 if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
-  throw "未找到 npm，请先安装 Node.js (会自带 npm)。"
+  throw "npm not found. Please install Node.js (npm is bundled)."
 }
 
-Write-Step "安装依赖"
+Write-Step "Install dependencies"
 if (-not $SkipInstall) {
   if (Test-Path ".\\package-lock.json") {
     npm ci
@@ -33,14 +33,14 @@ if (-not $SkipInstall) {
 }
 
 if ($Mode -eq "dev") {
-  Write-Step "启动开发服务器 (HMR)"
+  Write-Step "Start dev server (HMR)"
   npm run dev
   exit 0
 }
 
-Write-Step "构建产物"
+Write-Step "Build"
 npm run build
 
-Write-Step "启动预览服务器"
+Write-Step "Start preview server"
 npm run preview
 
