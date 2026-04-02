@@ -18,16 +18,14 @@ function App() {
   const [engineVersion, setEngineVersion] = useState<number>(engine.getState().version)
   const [saveOpen, setSaveOpen] = useState(false)
 
-  const title =
-    scene === 'room'
-      ? 'Room'
-      : scene === 'outside'
-        ? 'Outside'
-        : scene === 'fabricator'
-          ? 'Fabricator'
-          : scene === 'ship'
-            ? 'Ship'
-            : 'Space'
+  const titleMap: Record<GameSceneId, string> = {
+    room: 'scene.room',
+    outside: 'scene.outside',
+    fabricator: 'scene.fabricator',
+    ship: 'scene.ship',
+    space: 'scene.space',
+  }
+  const title = t(titleMap[scene])
 
   useEffect(() => {
     initLocale()

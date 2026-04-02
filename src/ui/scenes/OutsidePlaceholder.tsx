@@ -3,7 +3,7 @@ import type { Engine } from '../../game/engine/Engine'
 import './scene.css'
 import { buildHut, getCurrentCellDescription, movePlayer, startWoodProduction } from '../../game/modules/OutsideModule'
 import { punch } from '../../game/modules/RoomModule'
-import { t } from '../../i18n/i18n'
+import { t, tf } from '../../i18n/i18n'
 
 function getNumber(v: unknown): number {
   return typeof v === 'number' && Number.isFinite(v) ? v : 0
@@ -66,22 +66,22 @@ export function OutsidePlaceholder(props: { engine: Engine }) {
 
   return (
     <div className="scene">
-      <div className="sceneTitle">Outside</div>
+      <div className="sceneTitle">{t('scene.outside')}</div>
       <p className="sceneParagraph">
         {t('outside.intro')}
         {'\n'}
-        population: {population} | huts: {hutCount}
+        {t('label.population')}: {population} | {t('label.huts')}: {hutCount}
         {'\n'}
-        temperature: {temperature.toFixed(1)}
+        {t('label.temperature')}: {temperature.toFixed(1)}
         {'\n'}
-        hp: {hp.toFixed(1)} | hunger: {hunger.toFixed(1)} | thirst: {thirst.toFixed(1)}
+        {t('label.hp')}: {hp.toFixed(1)} | {t('label.hunger')}: {hunger.toFixed(1)} | {t('label.thirst')}: {thirst.toFixed(1)}
         {'\n'}
-        wood: {wood} | water: {water} | meat: {meat}
+        {t('label.wood')}: {wood} | {t('label.water')}: {water} | {t('label.meat')}: {meat}
         {'\n'}
-        woodGatherer: {woodGathererTimeLeft == null ? 'off' : `in ${woodGathererTimeLeft.toFixed(0)}s`}
+        {t('label.woodGatherer')}: {woodGathererTimeLeft == null ? t('label.off') : tf('label.inSeconds', woodGathererTimeLeft.toFixed(0))}
         {'\n'}
-        position: ({worldX}, {worldY}) | cell: {cellDesc}
-        {combatActive ? `\ncombat: enemy ${enemyHP.toFixed(0)}/${enemyMaxHP.toFixed(0)}` : ''}
+        {t('label.position')}: ({worldX}, {worldY}) | {t('label.cell')}: {cellDesc}
+        {combatActive ? `\n${t('label.combat')}: ${t('label.enemy')} ${enemyHP.toFixed(0)}/${enemyMaxHP.toFixed(0)}` : ''}
         {lastLog ? `\nlog: ${lastLog}` : ''}
       </p>
 
@@ -114,7 +114,7 @@ export function OutsidePlaceholder(props: { engine: Engine }) {
 
         {combatActive ? (
           <button className="menuBtn" onClick={() => punch(engine.stateManager)}>
-            Punch (damage enemy)
+            {t('btn.punchEnemy')}
           </button>
         ) : null}
       </div>
@@ -122,8 +122,9 @@ export function OutsidePlaceholder(props: { engine: Engine }) {
       <div style={{ height: 10 }} />
 
       <div style={{ fontFamily: 'var(--adr-mono)', color: 'rgba(255,255,255,0.55)', fontSize: 12 }}>
-        (Render sync: stateUpdate bus, renderTick={renderTick})
+        {t('debug.renderSync')}
       </div>
+      <div data-render-tick={renderTick} />
     </div>
   )
 }

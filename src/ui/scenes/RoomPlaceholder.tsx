@@ -58,17 +58,17 @@ export function RoomPlaceholder(props: { engine: Engine }) {
 
   return (
     <div className="scene">
-      <div className="sceneTitle">Room</div>
+      <div className="sceneTitle">{t('scene.room')}</div>
       <p className="sceneParagraph">
         {statusLine}
         {'\n'}
-        temperature: {temperature.toFixed(1)} | fire: {fire.toFixed(1)}
+        {t('label.temperature')}: {temperature.toFixed(1)} | {t('label.fire')}: {fire.toFixed(1)}
         {'\n'}
-        hp: {hp.toFixed(1)} | hunger: {hunger.toFixed(1)} | thirst: {thirst.toFixed(1)}
+        {t('label.hp')}: {hp.toFixed(1)} | {t('label.hunger')}: {hunger.toFixed(1)} | {t('label.thirst')}: {thirst.toFixed(1)}
         {'\n'}
-        wood: {wood} | water: {water} | meat: {meat}
+        {t('label.wood')}: {wood} | {t('label.water')}: {water} | {t('label.meat')}: {meat}
         {'\n'}
-        enemy: {enemyHP}/{enemyMaxHP}
+        {t('label.enemy')}: {enemyHP}/{enemyMaxHP}
       </p>
 
       <div style={{ height: 12 }} />
@@ -108,7 +108,7 @@ export function RoomPlaceholder(props: { engine: Engine }) {
       </p>
       <div style={{ height: 6 }} />
       <div style={{ fontFamily: 'var(--adr-mono)', color: 'rgba(255,255,255,0.55)', fontSize: 12 }}>
-        (Render sync: stateUpdate bus.)
+        {t('debug.renderSync')}
       </div>
       <div data-render-tick={renderTick} />
     </div>

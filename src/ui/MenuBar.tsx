@@ -13,7 +13,7 @@ export function MenuBar(props: {
   const { scene, title, onChangeScene, onOpenSave } = props
 
   return (
-    <div className="menuBar" role="navigation" aria-label="Game menu">
+    <div className="menuBar" role="navigation" aria-label={t('aria.gameMenu')}>
       <div className="menuTitle">
         <span className="menuTitleMark" aria-hidden="true">
           #

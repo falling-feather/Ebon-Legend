@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Engine } from '../../game/engine/Engine'
 import './scene.css'
 import { advanceSpace } from '../../game/modules/SpaceModule'
+import { t } from '../../i18n/i18n'
 
 function getNumber(v: unknown): number {
   return typeof v === 'number' && Number.isFinite(v) ? v : 0
@@ -23,20 +24,21 @@ export function SpacePlaceholder(props: { engine: Engine }) {
 
   return (
     <div className="scene">
-      <div className="sceneTitle">Space</div>
+      <div className="sceneTitle">{t('scene.space')}</div>
       <p className="sceneParagraph">
-        progress: {progress}
+        {t('label.progress')}: {progress}
         {'\n'}
-        Minimal endgame placeholder—extend story/events later.
+        {t('space.placeholder')}
       </p>
       <div style={{ height: 12 }} />
       <button className="menuBtn" onClick={() => advanceSpace(engine.stateManager)}>
-        Advance (+1 progress)
+        {t('btn.advanceSpace')}
       </button>
       <div style={{ height: 10 }} />
       <div style={{ fontFamily: 'var(--adr-mono)', color: 'rgba(255,255,255,0.55)', fontSize: 12 }}>
-        (Render sync: stateUpdate bus, renderTick={renderTick})
+        {t('debug.renderSync')}
       </div>
+      <div data-render-tick={renderTick} />
     </div>
   )
 }

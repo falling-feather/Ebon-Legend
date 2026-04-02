@@ -3,6 +3,7 @@ import type { GameState } from '../types'
 import { CURRENT_SAVE_VERSION } from './initialState'
 import { CurrentGameStateSchema, mergeWithInitialState } from './saveSchema'
 import { migrateSave } from './migrations'
+import { t } from '../../i18n/i18n'
 
 const EXPORT_FORMAT_CLEAN = (input: string) =>
   input.replace(/\s/g, '').replace(/\./g, '').replace(/\n/g, '')
@@ -17,13 +18,13 @@ export function exportSaveCode(state: GameState): string {
 export function importSaveCode(code: string): { ok: true; state: GameState } | { ok: false; error: string } {
   try {
     const cleaned = EXPORT_FORMAT_CLEAN(code)
-    if (!cleaned) return { ok: false, error: 'empty code' }
+    if (!cleaned) return { ok: false, error: t('save.error.empty') }
 
     const decoded = decodeBase64Utf8(cleaned)
     const parsedUnknown = JSON.parse(decoded) as unknown
     const validated = CurrentGameStateSchema.safeParse(parsedUnknown)
     if (!validated.success) {
-      return { ok: false, error: 'invalid save format' }
+      return { ok: false, error: t('save.error.invalid') }
     }
 
     const migrated = migrateSave(validated.data)
@@ -31,7 +32,7 @@ export function importSaveCode(code: string): { ok: true; state: GameState } | {
     normalized.version = CURRENT_SAVE_VERSION
     return { ok: true, state: normalized }
   } catch {
-    return { ok: false, error: 'failed to decode/import' }
+    return { ok: false, error: t('save.error.decode') }
   }
 }
 

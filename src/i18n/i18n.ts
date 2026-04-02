@@ -42,6 +42,57 @@ const dicts: Record<Locale, Dict> = {
     'btn.moveDown': '下',
     'btn.moveLeft': '左',
     'btn.moveRight': '右',
+
+    'label.temperature': '温度',
+    'label.fire': '火堆',
+    'label.hp': '生命',
+    'label.hunger': '饥饿',
+    'label.thirst': '口渴',
+    'label.wood': '木材',
+    'label.water': '水',
+    'label.meat': '肉',
+    'label.iron': '铁',
+    'label.steel': '钢',
+    'label.enemy': '敌人',
+    'label.population': '人口',
+    'label.huts': '小屋',
+    'label.woodGatherer': '伐木工',
+    'label.off': '未启动',
+    'label.inSeconds': '{0}秒后',
+    'label.position': '坐标',
+    'label.cell': '地形',
+    'label.combat': '战斗',
+    'label.hull': '船体',
+    'label.thrusters': '推进器',
+    'label.seenShip': '已登船',
+    'label.supplies': '物资',
+    'label.progress': '进度',
+
+    'btn.punchEnemy': '出拳（攻击敌人）',
+    'btn.fabricateSteel': '炼钢（-2 木材，-1 铁，+1 钢）',
+    'btn.boardShip': '登船',
+    'btn.advanceSpace': '推进（+1 进度）',
+
+    'space.placeholder': '极简终局占位——后续扩展剧情与事件。',
+
+    'world.bear': '一头熊挡住了去路。',
+    'world.well': '一口破井。',
+    'world.herbs': '裂缝中长着药草。',
+    'world.merchant': '一支流浪商队的营地。',
+    'world.empty': '只有冷风。',
+    'world.log.well': '你饮水并储存了一些。（+水）',
+    'world.log.herbs': '你采集了药草并晒干。（+肉）',
+    'world.log.merchant': '商人与你交换了物资。（+木材）',
+
+    'save.error.empty': '存档码为空',
+    'save.error.invalid': '存档格式无效',
+    'save.error.decode': '解码/导入失败',
+
+    'aria.gameMenu': '游戏菜单',
+    'aria.saveLoad': '存档/读档',
+    'aria.close': '关闭',
+
+    'debug.renderSync': '（渲染同步：stateUpdate 总线）',
   },
   en: {
     'scene.room': 'Room',
@@ -77,6 +128,57 @@ const dicts: Record<Locale, Dict> = {
     'btn.moveDown': 'Down',
     'btn.moveLeft': 'Left',
     'btn.moveRight': 'Right',
+
+    'label.temperature': 'Temperature',
+    'label.fire': 'Fire',
+    'label.hp': 'HP',
+    'label.hunger': 'Hunger',
+    'label.thirst': 'Thirst',
+    'label.wood': 'Wood',
+    'label.water': 'Water',
+    'label.meat': 'Meat',
+    'label.iron': 'Iron',
+    'label.steel': 'Steel',
+    'label.enemy': 'Enemy',
+    'label.population': 'Population',
+    'label.huts': 'Huts',
+    'label.woodGatherer': 'Wood gatherer',
+    'label.off': 'off',
+    'label.inSeconds': 'in {0}s',
+    'label.position': 'Position',
+    'label.cell': 'Cell',
+    'label.combat': 'Combat',
+    'label.hull': 'Hull',
+    'label.thrusters': 'Thrusters',
+    'label.seenShip': 'Seen ship',
+    'label.supplies': 'Supplies',
+    'label.progress': 'Progress',
+
+    'btn.punchEnemy': 'Punch (damage enemy)',
+    'btn.fabricateSteel': 'Fabricate steel (-2 wood, -1 iron, +1 steel)',
+    'btn.boardShip': 'Board ship',
+    'btn.advanceSpace': 'Advance (+1 progress)',
+
+    'space.placeholder': 'Minimal endgame placeholder — extend story/events later.',
+
+    'world.bear': 'A bear blocks the path.',
+    'world.well': 'A broken well.',
+    'world.herbs': 'Herbs grow in the cracks.',
+    'world.merchant': 'A wandering merchant camp.',
+    'world.empty': 'Nothing but cold air.',
+    'world.log.well': 'You drink and store water. (+water)',
+    'world.log.herbs': 'You gather herbs and dry them. (+meat)',
+    'world.log.merchant': 'The merchant trades you supplies. (+wood)',
+
+    'save.error.empty': 'Empty code',
+    'save.error.invalid': 'Invalid save format',
+    'save.error.decode': 'Failed to decode/import',
+
+    'aria.gameMenu': 'Game menu',
+    'aria.saveLoad': 'Save/Load',
+    'aria.close': 'Close',
+
+    'debug.renderSync': '(Render sync: stateUpdate bus.)',
   },
 }
 
@@ -106,5 +208,13 @@ export function initLocale() {
 
 export function t(key: string): string {
   return dicts[currentLocale][key] ?? dicts.en[key] ?? key
+}
+
+export function tf(key: string, ...args: (string | number)[]): string {
+  let result = t(key)
+  args.forEach((arg, i) => {
+    result = result.replace(`{${i}}`, String(arg))
+  })
+  return result
 }
 

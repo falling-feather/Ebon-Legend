@@ -40,11 +40,11 @@ export function SaveLoadModal(props: {
   }
 
   return (
-    <div className="modalOverlay" role="dialog" aria-modal="true" aria-label="Save/Load">
+    <div className="modalOverlay" role="dialog" aria-modal="true" aria-label={t('aria.saveLoad')}>
       <div className="modal">
         <div className="modalHeader">
           <div className="modalTitle">{t('modal.exportImport')}</div>
-          <button className="modalClose" onClick={onClose} aria-label="Close">
+          <button className="modalClose" onClick={onClose} aria-label={t('aria.close')}>
             ×
           </button>
         </div>

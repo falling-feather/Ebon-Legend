@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Engine } from '../../game/engine/Engine'
 import './scene.css'
 import { boardShip } from '../../game/modules/ShipModule'
+import { t } from '../../i18n/i18n'
 
 function getNumber(v: unknown): number {
   return typeof v === 'number' && Number.isFinite(v) ? v : 0
@@ -25,22 +26,23 @@ export function ShipPlaceholder(props: { engine: Engine }) {
 
   return (
     <div className="scene">
-      <div className="sceneTitle">Ship</div>
+      <div className="sceneTitle">{t('scene.ship')}</div>
       <p className="sceneParagraph">
-        hull: {hull}
+        {t('label.hull')}: {hull}
         {'\n'}
-        thrusters: {thrusters}
+        {t('label.thrusters')}: {thrusters}
         {'\n'}
-        seenShip: {seenShip}
+        {t('label.seenShip')}: {seenShip}
       </p>
       <div style={{ height: 12 }} />
       <button className="menuBtn" onClick={() => boardShip(engine.stateManager)}>
-        Board ship
+        {t('btn.boardShip')}
       </button>
       <div style={{ height: 10 }} />
       <div style={{ fontFamily: 'var(--adr-mono)', color: 'rgba(255,255,255,0.55)', fontSize: 12 }}>
-        (Render sync: stateUpdate bus, renderTick={renderTick})
+        {t('debug.renderSync')}
       </div>
+      <div data-render-tick={renderTick} />
     </div>
   )
 }

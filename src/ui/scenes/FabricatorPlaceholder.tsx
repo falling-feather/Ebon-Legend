@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Engine } from '../../game/engine/Engine'
 import './scene.css'
 import { fabricateSteel } from '../../game/modules/FabricatorModule'
+import { t } from '../../i18n/i18n'
 
 function getNumber(v: unknown): number {
   return typeof v === 'number' && Number.isFinite(v) ? v : 0
@@ -27,11 +28,11 @@ export function FabricatorPlaceholder(props: { engine: Engine }) {
 
   return (
     <div className="scene">
-      <div className="sceneTitle">Fabricator</div>
+      <div className="sceneTitle">{t('scene.fabricator')}</div>
       <p className="sceneParagraph">
-        supplies:
+        {t('label.supplies')}:
         {'\n'}
-        wood: {wood} | iron: {iron} | steel: {steel}
+        {t('label.wood')}: {wood} | {t('label.iron')}: {iron} | {t('label.steel')}: {steel}
       </p>
       <div style={{ height: 12 }} />
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
@@ -40,13 +41,14 @@ export function FabricatorPlaceholder(props: { engine: Engine }) {
           onClick={() => fabricateSteel(engine.stateManager)}
           disabled={!canCraft}
         >
-          Fabricate steel (-2 wood, -1 iron, +1 steel)
+          {t('btn.fabricateSteel')}
         </button>
       </div>
       <div style={{ height: 10 }} />
       <div style={{ fontFamily: 'var(--adr-mono)', color: 'rgba(255,255,255,0.55)', fontSize: 12 }}>
-        (Render sync: stateUpdate bus, renderTick={renderTick})
+        {t('debug.renderSync')}
       </div>
+      <div data-render-tick={renderTick} />
     </div>
   )
 }

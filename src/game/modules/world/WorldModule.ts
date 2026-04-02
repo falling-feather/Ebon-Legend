@@ -1,4 +1,5 @@
 import type { StateManager } from '../../state/StateManager'
+import { t } from '../../../i18n/i18n'
 
 export type CellType = 'empty' | 'bear' | 'well' | 'herbs' | 'merchant'
 
@@ -75,16 +76,16 @@ export function getCellType(_state: unknown, x: number, y: number): CellType {
 export function describeCell(type: CellType): string {
   switch (type) {
     case 'bear':
-      return 'A bear blocks the path.'
+      return t('world.bear')
     case 'well':
-      return 'A broken well.'
+      return t('world.well')
     case 'herbs':
-      return 'Herbs grow in the cracks.'
+      return t('world.herbs')
     case 'merchant':
-      return 'A wandering merchant camp.'
+      return t('world.merchant')
     case 'empty':
     default:
-      return 'Nothing but cold air.'
+      return t('world.empty')
   }
 }
 
@@ -122,14 +123,13 @@ export function enterCell(args: {
 
   if (cellType === 'well') {
     stateManager.add('stores["water"]', 2)
-    pushLog(stateManager, 'You drink and store water. (+water)')
+    pushLog(stateManager, t('world.log.well'))
   } else if (cellType === 'herbs') {
     stateManager.add('stores["meat"]', 1, true)
-    // Herbs are approximated as food.
-    pushLog(stateManager, 'You gather herbs and dry them. (+meat)')
+    pushLog(stateManager, t('world.log.herbs'))
   } else if (cellType === 'merchant') {
     stateManager.add('stores["wood"]', 1)
-    pushLog(stateManager, 'The merchant trades you supplies. (+wood)')
+    pushLog(stateManager, t('world.log.merchant'))
   } else {
     // empty: nothing
   }
