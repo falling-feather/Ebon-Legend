@@ -2,6 +2,7 @@
 setlocal
 
 REM One-click deploy + start (Windows)
+chcp 65001>nul
 
 set MODE=preview
 if "%~1"=="dev" set MODE=dev
