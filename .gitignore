@@ -25,6 +25,7 @@ dist-ssr
 
 # Cursor / local tooling
 .cursor/
+scripts/*.log
 
 # OS / temp
 Thumbs.db
