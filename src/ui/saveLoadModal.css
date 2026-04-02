@@ -1,0 +1,131 @@
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 50;
+}
+
+.modal {
+  width: 860px;
+  max-width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(0, 0, 0, 0.88);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+
+.modalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.modalTitle {
+  color: rgba(255, 255, 255, 0.92);
+  font-family: var(--adr-mono);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.modalClose {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.9);
+  border-radius: 10px;
+  width: 34px;
+  height: 34px;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.modalTabs {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px 0;
+}
+
+.tabBtn {
+  appearance: none;
+  cursor: pointer;
+  border-radius: 999px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.82);
+  font-family: var(--adr-mono);
+  font-size: 12px;
+}
+
+.tabBtn.active {
+  border-color: rgba(255, 255, 255, 0.32);
+  color: #fff;
+}
+
+.modalBody {
+  padding: 12px 14px 10px;
+}
+
+.codeArea {
+  width: 100%;
+  height: 220px;
+  resize: vertical;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.92);
+  font-family: var(--adr-mono);
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 10px 12px;
+  outline: none;
+}
+
+.codeArea:focus {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.errorText {
+  margin-top: 10px;
+  color: rgba(255, 130, 130, 0.96);
+  font-family: var(--adr-mono);
+  font-size: 12px;
+}
+
+.modalFooter {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 12px 14px 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.actionBtn {
+  appearance: none;
+  border-radius: 10px;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.92);
+  cursor: pointer;
+  font-family: var(--adr-mono);
+  font-size: 12px;
+}
+
+.actionBtn.secondary {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.actionBtn.danger {
+  border-color: rgba(255, 120, 120, 0.35);
+}
+

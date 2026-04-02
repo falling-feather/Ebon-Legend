@@ -1,0 +1,64 @@
+:root {
+  --adr-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+    'Courier New', monospace;
+}
+
+.terminalWrap {
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  padding: 16px;
+  background: radial-gradient(1200px 600px at 50% 20%, rgba(255, 255, 255, 0.06), transparent 60%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.92));
+}
+
+.terminal {
+  width: 1100px;
+  max-width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: rgba(0, 0, 0, 0.65);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+}
+
+.terminalHeader {
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.terminalHint {
+  color: rgba(255, 255, 255, 0.68);
+  font-family: var(--adr-mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+
+.terminalBody {
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 18px 16px;
+}
+
+.terminalText {
+  color: rgba(255, 255, 255, 0.92);
+  font-family: var(--adr-mono);
+  font-size: 16px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.terminalFooter {
+  padding: 10px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.terminalFooterText {
+  color: rgba(255, 255, 255, 0.55);
+  font-family: var(--adr-mono);
+  font-size: 12px;
+}
+
