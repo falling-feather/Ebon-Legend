@@ -25,8 +25,17 @@ if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
 
 function Invoke-Npm {
   param([Parameter(ValueFromRemainingArguments = $true)][string[]]$NpmArgs)
-  & npm @NpmArgs
-  return $LASTEXITCODE
+  # Use npm.cmd on Windows so PowerShell does not run npm.ps1 (avoids bad argv / "Unknown command: pm").
+  $npm = (Get-Command npm.cmd -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty Source)
+  if (-not $npm) {
+    $npm = (Get-Command npm -ErrorAction Stop | Select-Object -First 1 -ExpandProperty Source)
+  }
+  # Capture output so callers like `$code = Invoke-Npm ci` only get the exit code, not npm's strings.
+  $out = & $npm @NpmArgs 2>&1
+  foreach ($line in $out) { Write-Host $line }
+  $exit = $LASTEXITCODE
+  if ($null -eq $exit) { $exit = 0 }
+  return [int]$exit
 }
 
 Write-Step "Install dependencies"
