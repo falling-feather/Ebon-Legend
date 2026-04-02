@@ -25,17 +25,43 @@ if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
 
 function Invoke-Npm {
   param([Parameter(ValueFromRemainingArguments = $true)][string[]]$NpmArgs)
-  # Use npm.cmd on Windows so PowerShell does not run npm.ps1 (avoids bad argv / "Unknown command: pm").
+  # Prefer npm.cmd so we never invoke npm.ps1 (avoids bad argv / "Unknown command: pm").
   $npm = (Get-Command npm.cmd -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty Source)
   if (-not $npm) {
     $npm = (Get-Command npm -ErrorAction Stop | Select-Object -First 1 -ExpandProperty Source)
   }
-  # Capture output so callers like `$code = Invoke-Npm ci` only get the exit code, not npm's strings.
-  $out = & $npm @NpmArgs 2>&1
-  foreach ($line in $out) { Write-Host $line }
-  $exit = $LASTEXITCODE
-  if ($null -eq $exit) { $exit = 0 }
-  return [int]$exit
+  # Do NOT use PowerShell "& npm ... 2>&1" with $ErrorActionPreference=Stop: npm writes errors to stderr and
+  # PS turns that into a terminating NativeCommandError before $LASTEXITCODE is read (e.g. EPERM).
+  # Run via cmd.exe so stderr stays ordinary console output and we always get a numeric exit code.
+  $npmQ = '"' + $npm.Replace('"', '""') + '"'
+  $argParts = foreach ($a in $NpmArgs) {
+    if ($null -eq $a) { continue }
+    $s = [string]$a
+    if ($s -match '\s') {
+      '"' + ($s -replace '"', '\"') + '"'
+    } else {
+      $s
+    }
+  }
+  $cmdLine = ($npmQ + " " + ($argParts -join " ")).Trim()
+  # Capture cmd output so callers like `$code = Invoke-Npm ci` only get the int exit code (not npm stdout lines).
+  $prevEa = $ErrorActionPreference
+  $ErrorActionPreference = "Continue"
+  try {
+    $out = cmd.exe /c $cmdLine 2>&1
+    foreach ($line in $out) {
+      if ($line -is [System.Management.Automation.ErrorRecord]) {
+        Write-Host $line.ToString()
+      } else {
+        Write-Host $line
+      }
+    }
+    $exit = $LASTEXITCODE
+    if ($null -eq $exit) { $exit = 0 }
+    return [int]$exit
+  } finally {
+    $ErrorActionPreference = $prevEa
+  }
 }
 
 Write-Step "Install dependencies"
@@ -48,11 +74,18 @@ if (-not $SkipInstall) {
   }
   if ($code -ne 0) {
     Write-Step "Install failed - retry"
-    Write-Host "npm failed (exit $code). Possible file lock or antivirus. Retrying with cache clean and fresh node_modules..."
+    Write-Host "npm failed (exit $code). EPERM often means a file lock or antivirus. Retrying after cache clean and removing node_modules..."
     $null = Invoke-Npm cache clean --force
     if (Test-Path ".\\node_modules") {
       Remove-Item -Recurse -Force ".\\node_modules" -ErrorAction SilentlyContinue
     }
+    Start-Sleep -Seconds 2
+    $code = Invoke-Npm install
+  }
+  if ($code -ne 0) {
+    Write-Step "Install failed - second retry"
+    Write-Host "Retrying npm install once more after a short wait (helps with transient EPERM)..."
+    Start-Sleep -Seconds 3
     $code = Invoke-Npm install
   }
   if ($code -ne 0) {
