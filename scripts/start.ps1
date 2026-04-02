@@ -23,40 +23,37 @@ if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
   throw "npm not found. Please install Node.js (npm is bundled)."
 }
 
+function Invoke-Npm {
+  param([Parameter(ValueFromRemainingArguments = $true)][string[]]$NpmArgs)
+  & npm @NpmArgs
+  return $LASTEXITCODE
+}
+
 Write-Step "Install dependencies"
 if (-not $SkipInstall) {
-  $installed = $false
-  try {
-    if (Test-Path ".\\package-lock.json") {
-      npm ci
-    } else {
-      npm install
-    }
-    $installed = $true
-  } catch {
-    Write-Step "Install failed - retry"
-    Write-Host "npm install failed (possible file lock/antivirus). Retrying with cache clean..."
-    try { npm cache clean --force } catch {}
-    if (Test-Path ".\\node_modules") {
-      try { Remove-Item -Recurse -Force ".\\node_modules" } catch {}
-    }
-    if (Test-Path ".\\package-lock.json") {
-      npm install
-    } else {
-      npm install
-    }
-    $installed = $true
+  $code = 0
+  if (Test-Path ".\\package-lock.json") {
+    $code = Invoke-Npm ci
+  } else {
+    $code = Invoke-Npm install
   }
-
-  if (-not $installed) {
-    throw "Dependency installation failed."
+  if ($code -ne 0) {
+    Write-Step "Install failed - retry"
+    Write-Host "npm failed (exit $code). Possible file lock or antivirus. Retrying with cache clean and fresh node_modules..."
+    $null = Invoke-Npm cache clean --force
+    if (Test-Path ".\\node_modules") {
+      Remove-Item -Recurse -Force ".\\node_modules" -ErrorAction SilentlyContinue
+    }
+    $code = Invoke-Npm install
+  }
+  if ($code -ne 0) {
+    throw "Dependency installation failed (exit $code). Close editors/terminals using this folder, exclude the project from antivirus, or delete node_modules and retry."
   }
 }
 
 if ($Mode -eq "dev") {
   Write-Step "Start dev server (HMR)"
-  npm run dev
-  exit 0
+  exit (Invoke-Npm run dev)
 }
 
 Write-Step "Verify toolchain"
@@ -68,8 +65,9 @@ if (-not (Test-Path ".\\node_modules\\.bin\\vite.cmd") -and -not (Test-Path ".\\
 }
 
 Write-Step "Build"
-npm run build
+$code = Invoke-Npm run build
+if ($code -ne 0) { exit $code }
 
 Write-Step "Start preview server"
-npm run preview
+exit (Invoke-Npm run preview)
 
