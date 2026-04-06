@@ -2,7 +2,6 @@ import type { SceneModule } from './RoomModule'
 import type { StateManager } from '../state/StateManager'
 import type { GameSceneId } from '../types'
 
-const STARS_PER_FRAME = 3
 const MAX_SPEED = 5
 const DEBRIS_CHANCE = 0.15
 const WIN_ALTITUDE = 100

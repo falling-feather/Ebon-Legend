@@ -13,8 +13,6 @@ import { SpacePlaceholder } from './ui/scenes/SpacePlaceholder'
 import './App.css'
 import { initLocale, t } from './i18n/i18n'
 
-const SCENE_ORDER: GameSceneId[] = ['room', 'outside', 'fabricator', 'ship', 'space']
-
 function App() {
   const [scene, setScene] = useState<GameSceneId>('room')
   const engine = useMemo(() => new Engine(), [])

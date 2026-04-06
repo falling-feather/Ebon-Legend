@@ -5,7 +5,8 @@ import type { CombatEnemy } from './CombatManager'
 export interface EncounterDef {
   title: string
   isAvailable?: (sm: StateManager) => boolean
-  scenes: Record<string, unknown>
+  /** 预留：按场景过滤遭遇时可选用 */
+  scenes?: Record<string, unknown>
   enemy: CombatEnemy
   notification?: string
   minDistance?: number

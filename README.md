@@ -34,24 +34,40 @@ npm run preview
 
 ### 方式二：Windows 一键脚本
 
-项目根目录下：
+在项目根目录执行 `scripts\start.cmd`（内部调用 `scripts\start.ps1`）：自动检查 Node/npm，有 `package-lock.json` 时优先 `npm ci`。
 
-- **预览模式**（安装依赖 → 构建 → `vite preview`，约 `http://localhost:4173`）  
-  `scripts\start.cmd`
-- **开发模式**（`vite` 开发服务器，HMR）  
-  `scripts\start.cmd dev`
+| 命令 | 说明 |
+| --- | --- |
+| `scripts\start.cmd` | 默认：**安装依赖 → build → `vite preview`**（约 `http://localhost:4173`） |
+| `scripts\start.cmd dev` | 开发服务器（HMR，约 `http://localhost:5173`） |
+| `scripts\start.cmd host` | 构建后以 `vite preview --host` 启动，**局域网**其它设备可访问 |
+| `scripts\start.cmd devhost` | 开发服务器 + `--host` |
+| `scripts\start.cmd preview skip` | 跳过 `npm install`（已有 `node_modules` 时加快启动） |
+| `scripts\start.cmd help` | 打印用法 |
 
-脚本内部调用 `scripts\start.ps1`，会自动检查 Node/npm，并在有 `package-lock.json` 时优先执行 `npm ci`。
+跨平台可直接用 npm：`npm run dev:host`、`npm run preview:host`。
 
 ### 常用命令
 
 | 命令 | 说明 |
 | --- | --- |
 | `npm run dev` | 开发服务器 |
+| `npm run dev:host` | 开发服务器，监听所有网卡（局域网调试） |
 | `npm run build` | `tsc -b` + Vite 打包，输出到 `dist/` |
 | `npm run preview` | 预览 `dist`（需先 build） |
+| `npm run preview:host` | 预览 + 局域网可访问 |
 | `npm run test` | 运行单元测试 |
 | `npm run lint` | ESLint |
+
+### Git 远程仓库（首次推送）
+
+若本机尚未配置 `origin`，在项目根目录执行（将 URL 换成你的仓库地址）：
+
+```powershell
+.\scripts\setup-git-remote.ps1 -RemoteUrl https://github.com/你的用户名/blackbox.git -Push
+```
+
+仅添加远程、暂不推送时去掉 `-Push`；推送前需先在托管平台创建空仓库。
 
 ## 部署（静态站点）
 

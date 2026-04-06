@@ -1,5 +1,29 @@
+<#
+.SYNOPSIS
+  一键安装依赖并启动小黑屋（Windows）。
+
+.DESCRIPTION
+  - preview（默认）：npm ci/install → build → vite preview（约 http://localhost:4173）
+  - dev：仅启动开发服务器（HMR，约 http://localhost:5173）
+  - host：与 preview 相同，但监听 0.0.0.0，便于局域网其它设备访问
+  - devhost：开发服务器 + 监听局域网
+
+  也可直接调用：.\scripts\start.ps1 -Mode dev -SkipInstall
+
+.PARAMETER Mode
+  dev | preview | host | devhost
+
+.PARAMETER SkipInstall
+  跳过依赖安装（已装好 node_modules 时加快启动）
+
+.EXAMPLE
+  .\scripts\start.cmd
+  .\scripts\start.cmd dev
+  .\scripts\start.cmd host
+  .\scripts\start.cmd dev skip
+#>
 Param(
-  [ValidateSet("dev","preview")]
+  [ValidateSet("dev", "preview", "host", "devhost")]
   [string]$Mode = "preview",
 
   [switch]$SkipInstall
@@ -44,7 +68,6 @@ function Invoke-Npm {
     }
   }
   $cmdLine = ($npmQ + " " + ($argParts -join " ")).Trim()
-  # Capture cmd output so callers like `$code = Invoke-Npm ci` only get the int exit code (not npm stdout lines).
   $prevEa = $ErrorActionPreference
   $ErrorActionPreference = "Continue"
   try {
@@ -93,7 +116,14 @@ if (-not $SkipInstall) {
   }
 }
 
-if ($Mode -eq "dev") {
+$isDev = ($Mode -eq "dev" -or $Mode -eq "devhost")
+$useHost = ($Mode -eq "host" -or $Mode -eq "devhost")
+
+if ($isDev) {
+  if ($useHost) {
+    Write-Step "Start dev server (HMR, --host for LAN)"
+    exit (Invoke-Npm run dev:host)
+  }
   Write-Step "Start dev server (HMR)"
   exit (Invoke-Npm run dev)
 }
@@ -110,6 +140,10 @@ Write-Step "Build"
 $code = Invoke-Npm run build
 if ($code -ne 0) { exit $code }
 
+if ($useHost) {
+  Write-Step "Start preview server (vite preview --host, LAN)"
+  exit (Invoke-Npm run preview:host)
+}
+
 Write-Step "Start preview server"
 exit (Invoke-Npm run preview)
-
