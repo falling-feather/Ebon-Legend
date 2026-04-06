@@ -1,7 +1,7 @@
 .modalOverlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.72);
+  background: rgba(255, 255, 255, 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -10,122 +10,161 @@
 }
 
 .modal {
-  width: 860px;
+  width: 500px;
   max-width: 100%;
-  border-radius: 14px;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(0, 0, 0, 0.88);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  border: 2px solid black;
+  background: white;
+  box-shadow: 5px 5px 5px #666;
+  padding: 20px;
 }
 
 .modalHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 14px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 10px;
+  border-bottom: 1px solid #ccc;
+  margin-bottom: 10px;
 }
 
 .modalTitle {
-  color: rgba(255, 255, 255, 0.92);
-  font-family: var(--adr-mono);
-  font-size: 13px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-weight: bold;
+  font-size: 16px;
 }
 
 .modalClose {
   appearance: none;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.9);
-  border-radius: 10px;
-  width: 34px;
-  height: 34px;
+  border: 1px solid black;
+  background: white;
   cursor: pointer;
-  font-size: 18px;
-  line-height: 1;
+  width: 24px;
+  height: 24px;
+  text-align: center;
+  line-height: 20px;
+  font-size: 14px;
+}
+
+.modalClose:hover {
+  text-decoration: underline;
 }
 
 .modalTabs {
   display: flex;
   gap: 10px;
-  padding: 12px 14px 0;
+  margin-bottom: 10px;
 }
 
 .tabBtn {
   appearance: none;
   cursor: pointer;
-  border-radius: 999px;
-  padding: 8px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.82);
-  font-family: var(--adr-mono);
-  font-size: 12px;
+  padding: 5px 10px;
+  border: 1px solid black;
+  background: white;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.tabBtn:hover {
+  text-decoration: underline;
 }
 
 .tabBtn.active {
-  border-color: rgba(255, 255, 255, 0.32);
-  color: #fff;
+  font-weight: bold;
+  text-decoration: underline;
 }
 
 .modalBody {
-  padding: 12px 14px 10px;
+  margin-bottom: 10px;
 }
 
 .codeArea {
   width: 100%;
-  height: 220px;
+  height: 200px;
   resize: vertical;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.04);
-  color: rgba(255, 255, 255, 0.92);
-  font-family: var(--adr-mono);
+  border: 1px solid black;
+  background: white;
+  font-family: "Courier New", monospace;
   font-size: 12px;
   line-height: 1.4;
-  padding: 10px 12px;
+  padding: 8px;
   outline: none;
+  box-sizing: border-box;
 }
 
 .codeArea:focus {
-  border-color: rgba(255, 255, 255, 0.3);
+  border-color: #333;
 }
 
 .errorText {
-  margin-top: 10px;
-  color: rgba(255, 130, 130, 0.96);
-  font-family: var(--adr-mono);
-  font-size: 12px;
+  margin-top: 8px;
+  color: #c00;
+  font-size: 13px;
 }
 
 .modalFooter {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-  padding: 12px 14px 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 10px;
+  border-top: 1px solid #ccc;
 }
 
 .actionBtn {
   appearance: none;
-  border-radius: 10px;
-  padding: 10px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.06);
-  color: rgba(255, 255, 255, 0.92);
+  padding: 5px 10px;
+  border: 1px solid black;
+  background: white;
   cursor: pointer;
-  font-family: var(--adr-mono);
-  font-size: 12px;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.actionBtn:hover {
+  text-decoration: underline;
 }
 
 .actionBtn.secondary {
-  background: rgba(255, 255, 255, 0.03);
+  border-color: #999;
+  color: #666;
 }
 
 .actionBtn.danger {
-  border-color: rgba(255, 120, 120, 0.35);
+  border-color: #c00;
+  color: #c00;
 }
 
+/* Dark mode */
+body.darkMode .modalOverlay {
+  background: rgba(39, 40, 35, 0.6);
+}
+
+body.darkMode .modal {
+  background: #272823;
+  border-color: #b3b0aa;
+  color: #b3b0aa;
+  box-shadow: 5px 5px 5px rgba(0, 0, 0, 0.5);
+}
+
+body.darkMode .modalClose {
+  background: #272823;
+  border-color: #b3b0aa;
+  color: #b3b0aa;
+}
+
+body.darkMode .tabBtn {
+  background: #272823;
+  border-color: #b3b0aa;
+  color: #b3b0aa;
+}
+
+body.darkMode .codeArea {
+  background: #1a1b17;
+  border-color: #b3b0aa;
+  color: #b3b0aa;
+}
+
+body.darkMode .actionBtn {
+  background: #272823;
+  border-color: #b3b0aa;
+  color: #b3b0aa;
+}

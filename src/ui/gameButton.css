@@ -1,0 +1,96 @@
+.gameButton {
+  position: relative;
+  text-align: center;
+  border: 1px solid black;
+  width: 100px;
+  margin-bottom: 5px;
+  padding: 5px 10px;
+  cursor: pointer;
+  user-select: none;
+  box-sizing: content-box;
+}
+
+.gameButton:hover {
+  text-decoration: underline;
+}
+
+.gameButton.disabled,
+.gameButton.disabled:hover {
+  cursor: default;
+  border-color: #b2b2b2;
+  color: #b2b2b2;
+  text-decoration: none;
+}
+
+.cooldownBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  height: 100%;
+  background-color: #ddd;
+}
+
+/* Tooltip */
+.tooltip {
+  display: none;
+  padding: 2px 5px;
+  border: 1px solid black;
+  position: absolute;
+  box-shadow: -1px 3px 2px #666;
+  background: white;
+  z-index: 999;
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.tooltip.bottom {
+  top: 30px;
+}
+
+.tooltip.right {
+  left: 2px;
+}
+
+.tooltip.left {
+  right: 0;
+}
+
+.tooltip.top {
+  bottom: 20px;
+}
+
+*:hover > .tooltip {
+  display: block;
+}
+
+.tooltip:hover {
+  display: none !important;
+}
+
+.gameButton.disabled:hover > .tooltip {
+  display: none;
+}
+
+/* Dark mode */
+body.darkMode .gameButton {
+  border-color: #b3b0aa;
+  color: #b3b0aa;
+}
+
+body.darkMode .gameButton.disabled {
+  border-color: #555;
+  color: #555;
+}
+
+body.darkMode .cooldownBar {
+  background-color: #444;
+}
+
+body.darkMode .tooltip {
+  background: #272823;
+  border-color: #b3b0aa;
+  color: #b3b0aa;
+  box-shadow: -1px 3px 2px rgba(0, 0, 0, 0.5);
+}

@@ -1,20 +1,120 @@
-.sceneTitle {
-  color: rgba(255, 255, 255, 0.92);
-  font-family: var(--adr-mono);
+/* Room-specific layout */
+.roomPanel {
+  position: relative;
+  width: 700px;
+}
+
+.roomButtons {
+  position: absolute;
+  top: 50px;
+}
+
+.buildButtons {
+  left: 0;
+}
+
+.craftButtons {
+  left: 150px;
+}
+
+.buyButtons {
+  left: 300px;
+}
+
+/* Room description area */
+.roomDescription {
+  margin-bottom: 10px;
+}
+
+/* Outside panel */
+.outsidePanel {
+  position: relative;
+  width: 700px;
+}
+
+.villageBox {
+  width: 200px;
+  border: 1px solid black;
+  padding: 5px 10px;
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: white;
+}
+
+.villageBox::before {
+  content: attr(data-legend);
+  position: absolute;
+  top: -10px;
+  left: 5px;
+  background: white;
+  padding: 0 5px;
+  font-weight: bold;
   font-size: 14px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  margin-bottom: 12px;
 }
 
-.sceneParagraph {
-  margin: 0;
-  color: rgba(255, 255, 255, 0.85);
-  font-family: var(--adr-mono);
-  font-size: 16px;
+.populationLabel {
+  position: absolute;
+  top: -20px;
+  right: 5px;
+  background: white;
+  padding: 0 3px;
+  font-size: 13px;
 }
 
-.scene {
-  max-width: 760px;
+/* Path panel */
+.pathPanel {
+  position: relative;
+  width: 700px;
 }
 
+.outfitting {
+  width: 475px;
+}
+
+.outfitRow {
+  overflow: hidden;
+  padding: 2px 0;
+}
+
+/* World map */
+.worldMap {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 14px;
+  line-height: 1.1;
+  white-space: pre;
+  letter-spacing: 2px;
+}
+
+/* Fabricator panel */
+.fabricatorPanel {
+  position: relative;
+  width: 700px;
+}
+
+/* Ship panel */
+.shipPanel {
+  position: relative;
+  width: 700px;
+}
+
+/* Space panel */
+.spacePanel {
+  position: relative;
+  width: 700px;
+}
+
+/* Dark mode overrides */
+body.darkMode .villageBox {
+  border-color: #b3b0aa;
+  background: #272823;
+}
+
+body.darkMode .villageBox::before {
+  background: #272823;
+  color: #b3b0aa;
+}
+
+body.darkMode .populationLabel {
+  background: #272823;
+}

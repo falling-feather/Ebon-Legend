@@ -1,0 +1,38 @@
+.header {
+  padding-bottom: 20px;
+  height: 20px;
+}
+
+.headerButton {
+  font-size: 17px;
+  cursor: pointer;
+  float: left;
+  border-left: 1px solid black;
+  margin-left: 10px;
+  padding-left: 10px;
+}
+
+.headerButton:hover {
+  text-decoration: underline;
+}
+
+.headerButton.first {
+  border-left: none;
+  margin-left: 0;
+  padding-left: 0;
+}
+
+.headerButton.selected,
+.headerButton.selected:hover {
+  cursor: default;
+  text-decoration: underline;
+}
+
+.clear {
+  clear: both;
+}
+
+/* Dark mode */
+body.darkMode .headerButton {
+  border-left-color: #b3b0aa;
+}

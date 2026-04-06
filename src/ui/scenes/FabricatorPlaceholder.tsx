@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { Engine } from '../../game/engine/Engine'
+import { GameButton } from '../GameButton'
 import './scene.css'
-import { fabricateSteel } from '../../game/modules/FabricatorModule'
+import { fabricate, FabricatorRecipes } from '../../game/modules/FabricatorModule'
 import { t } from '../../i18n/i18n'
 
 function getNumber(v: unknown): number {
@@ -10,46 +11,47 @@ function getNumber(v: unknown): number {
 
 export function FabricatorPlaceholder(props: { engine: Engine }) {
   const { engine } = props
-  const [renderTick, setRenderTick] = useState(0)
+  const [, setRenderTick] = useState(0)
 
   useEffect(() => {
-    const unsub = engine.bus.subscribe('stateUpdate', () => {
-      setRenderTick((x) => x + 1)
-    })
-    return unsub
+    return engine.bus.subscribe('stateUpdate', () => setRenderTick((x) => x + 1))
   }, [engine])
 
   const state = engine.getState()
-  const wood = getNumber(state.stores.wood)
-  const iron = getNumber((state.stores as Record<string, unknown>)['iron'])
-  const steel = getNumber((state.stores as Record<string, unknown>)['steel'])
+  const sm = engine.stateManager
 
-  const canCraft = wood >= 2 && iron >= 1
+  const availableRecipes = Object.entries(FabricatorRecipes).filter(([, recipe]) => {
+    if (recipe.unlocked && !recipe.unlocked(sm)) return false
+    return true
+  })
 
   return (
-    <div className="scene">
-      <div className="sceneTitle">{t('scene.fabricator')}</div>
-      <p className="sceneParagraph">
-        {t('label.supplies')}:
-        {'\n'}
-        {t('label.wood')}: {wood} | {t('label.iron')}: {iron} | {t('label.steel')}: {steel}
-      </p>
-      <div style={{ height: 12 }} />
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-        <button
-          className="menuBtn"
-          onClick={() => fabricateSteel(engine.stateManager)}
-          disabled={!canCraft}
-        >
-          {t('btn.fabricateSteel')}
-        </button>
+    <div className="fabricatorPanel">
+      <div>{t('fabricator.desc')}</div>
+      <div style={{ marginTop: 20 }}>
+        {availableRecipes.map(([key, recipe]) => {
+          const canCraft = Object.entries(recipe.cost).every(
+            ([r, amount]) => getNumber((state.stores as Record<string, unknown>)[r]) >= amount
+          )
+          const costStr = Object.entries(recipe.cost)
+            .map(([r, a]) => `-${a} ${t(`item.${r}`) || r}`)
+            .join(', ')
+          const outputStr = Object.entries(recipe.output)
+            .map(([r, a]) => `+${a} ${t(`item.${r}`) || r}`)
+            .join(', ')
+
+          return (
+            <GameButton
+              key={key}
+              label={recipe.name}
+              onClick={() => fabricate(sm, key)}
+              disabled={!canCraft}
+              tooltip={`${costStr} → ${outputStr}`}
+              engine={engine}
+            />
+          )
+        })}
       </div>
-      <div style={{ height: 10 }} />
-      <div style={{ fontFamily: 'var(--adr-mono)', color: 'rgba(255,255,255,0.55)', fontSize: 12 }}>
-        {t('debug.renderSync')}
-      </div>
-      <div data-render-tick={renderTick} />
     </div>
   )
 }
-

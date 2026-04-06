@@ -1,0 +1,169 @@
+.eventPanel {
+  background: white;
+  border: 2px solid transparent;
+  left: 250px;
+  padding: 20px;
+  position: absolute;
+  top: 90px;
+  width: 335px;
+  z-index: 20;
+}
+
+.eventPanel::before {
+  background-color: white;
+  opacity: 0.6;
+  content: " ";
+  height: 700px;
+  left: -252px;
+  position: absolute;
+  top: -75px;
+  width: 920px;
+  z-index: -2;
+}
+
+.eventPanel::after {
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  width: 100%;
+  height: 100%;
+  content: " ";
+  border: 2px solid black;
+  box-shadow: 5px 5px 5px #666;
+  z-index: -2;
+}
+
+.eventPanel .gameButton {
+  float: left;
+  margin-right: 20px;
+}
+
+.eventTitle {
+  display: inline-block;
+  font-weight: bold;
+  position: absolute;
+  top: -12px;
+}
+
+.eventTitle::after {
+  background-color: white;
+  bottom: 32%;
+  content: " ";
+  height: 5px;
+  left: 0;
+  position: absolute;
+  width: 100%;
+  z-index: -1;
+}
+
+#description {
+  position: relative;
+  min-height: 100px;
+}
+
+#description > div {
+  padding-bottom: 20px;
+}
+
+#buttons > .gameButton {
+  margin: 0 5px 5px;
+  margin-right: 15px;
+}
+
+/* Combat fighters */
+.fighter {
+  padding: 0;
+  position: absolute;
+  bottom: 15px;
+}
+
+.fighter.wanderer {
+  left: 25%;
+}
+
+.fighter.enemy {
+  right: 25%;
+}
+
+.fighter .hp {
+  position: absolute;
+  top: -15px;
+  margin-left: -50%;
+}
+
+.damageText {
+  position: absolute;
+  bottom: 15px;
+  left: 50%;
+  margin-left: -50%;
+}
+
+/* Loot section */
+.lootButtons {
+  padding-bottom: 0 !important;
+  margin: 20px 0 5px 0;
+  position: relative;
+}
+
+.lootButtons::before {
+  content: attr(data-legend);
+  position: absolute;
+  top: -25px;
+  left: 0;
+}
+
+/* noMask (dark) variant */
+.eventPanel.noMask {
+  background-color: #272823;
+}
+
+.eventPanel.noMask::before {
+  opacity: 0;
+}
+
+.eventPanel.noMask::after {
+  border-color: #b3b0aa;
+}
+
+.eventPanel.noMask .eventTitle {
+  color: #b3b0aa;
+}
+
+.eventPanel.noMask .eventTitle::after {
+  background-color: #272823;
+}
+
+.eventPanel.noMask #description {
+  color: #b3b0aa;
+}
+
+.eventPanel.noMask .gameButton {
+  border-color: #b3b0aa;
+  color: #b3b0aa;
+}
+
+/* Dark mode (global) */
+body.darkMode .eventPanel {
+  background: #272823;
+}
+
+body.darkMode .eventPanel::before {
+  background-color: #272823;
+}
+
+body.darkMode .eventPanel::after {
+  border-color: #b3b0aa;
+  box-shadow: 5px 5px 5px rgba(0, 0, 0, 0.5);
+}
+
+body.darkMode .eventTitle {
+  color: #b3b0aa;
+}
+
+body.darkMode .eventTitle::after {
+  background-color: #272823;
+}
+
+body.darkMode #description {
+  color: #b3b0aa;
+}

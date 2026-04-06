@@ -8,9 +8,146 @@ export interface SceneModule {
   onTick?: (ctx: { stateManager: StateManager; tickCount: number }) => void
 }
 
+// --- Fire & Temperature levels (matching original) ---
+export const FireEnum = { Dead: 0, Smoldering: 1, Flickering: 2, Burning: 3, Roaring: 4 }
+export const TempEnum = { Freezing: 0, Cold: 1, Mild: 2, Warm: 3, Hot: 4 }
+
+// --- Craftable definitions (matches original room.js Craftables structure) ---
+export interface CraftableDef {
+  name: string
+  type: 'building' | 'tool' | 'upgrade' | 'weapon'
+  cost: Record<string, number>
+  maximum?: number
+  availableMsg?: string
+  buildMsg?: string
+  unlocked?: (sm: StateManager) => boolean
+}
+
+export const Craftables: Record<string, CraftableDef> = {
+  trap: {
+    name: '陷阱',
+    type: 'building',
+    cost: { wood: 10 },
+    maximum: 10,
+  },
+  cart: {
+    name: '推车',
+    type: 'building',
+    cost: { wood: 30 },
+    maximum: 1,
+  },
+  hut: {
+    name: '小屋',
+    type: 'building',
+    cost: { wood: 100 },
+    maximum: 20,
+  },
+  lodge: {
+    name: '旅社',
+    type: 'building',
+    cost: { wood: 200, fur: 10, meat: 5 },
+    maximum: 1,
+  },
+  'trading post': {
+    name: '交易站',
+    type: 'building',
+    cost: { wood: 400, fur: 100 },
+    maximum: 1,
+  },
+  tannery: {
+    name: '制革坊',
+    type: 'building',
+    cost: { wood: 500, fur: 50 },
+    maximum: 1,
+  },
+  smokehouse: {
+    name: '熏制室',
+    type: 'building',
+    cost: { wood: 600, meat: 50 },
+    maximum: 1,
+  },
+  workshop: {
+    name: '工坊',
+    type: 'building',
+    cost: { wood: 800, leather: 100, scales: 10 },
+    maximum: 1,
+  },
+  steelworks: {
+    name: '炼钢厂',
+    type: 'building',
+    cost: { wood: 1500, iron: 100, coal: 100 },
+    maximum: 1,
+  },
+  armoury: {
+    name: '军械库',
+    type: 'building',
+    cost: { wood: 3000, steel: 100, sulphur: 50 },
+    maximum: 1,
+  },
+  torch: {
+    name: '火把',
+    type: 'tool',
+    cost: { wood: 1, cloth: 1 },
+  },
+  waterskin: {
+    name: '水袋',
+    type: 'tool',
+    cost: { leather: 5 },
+  },
+  cask: {
+    name: '酒桶',
+    type: 'tool',
+    cost: { leather: 10, iron: 2 },
+  },
+  'bone spear': {
+    name: '骨矛',
+    type: 'weapon',
+    cost: { wood: 100, teeth: 5 },
+  },
+  rucksack: {
+    name: '背包',
+    type: 'tool',
+    cost: { leather: 200 },
+    maximum: 1,
+  },
+  wagon: {
+    name: '马车',
+    type: 'tool',
+    cost: { wood: 500, iron: 100 },
+    maximum: 1,
+  },
+  'iron sword': {
+    name: '铁剑',
+    type: 'weapon',
+    cost: { wood: 200, leather: 50, iron: 20 },
+  },
+  'steel sword': {
+    name: '钢剑',
+    type: 'weapon',
+    cost: { wood: 500, leather: 100, steel: 20 },
+  },
+  'iron armour': {
+    name: '铁甲',
+    type: 'tool',
+    cost: { leather: 200, iron: 100 },
+    maximum: 1,
+  },
+  'steel armour': {
+    name: '钢甲',
+    type: 'tool',
+    cost: { leather: 200, steel: 100 },
+    maximum: 1,
+  },
+  rifle: {
+    name: '步枪',
+    type: 'weapon',
+    cost: { wood: 200, steel: 50, sulphur: 50 },
+  },
+}
+
 export const RoomModule: SceneModule = {
   id: 'room',
-  getTitle: () => 'Room',
+  getTitle: () => 'A Dark Room',
   onEnter: ({ stateManager }) => {
     ensureRoomDefaults(stateManager)
   },
@@ -26,30 +163,25 @@ function clamp(n: number, min: number, max: number) {
 function ensureRoomDefaults(stateManager: StateManager) {
   const ensureNumber = (path: string, def: number) => {
     const v = stateManager.get(path)
-    if (typeof v !== 'number') {
-      stateManager.set(path, def, true)
-    }
+    if (typeof v !== 'number') stateManager.set(path, def, true)
   }
 
-  // Resources
   ensureNumber('stores["wood"]', 2)
   ensureNumber('stores["water"]', 2)
   ensureNumber('stores["meat"]', 0)
 
-  // Survival stats
   ensureNumber('character["hp"]', 100)
   ensureNumber('character["hunger"]', 10)
   ensureNumber('character["thirst"]', 10)
 
-  // Fire / comfort
   ensureNumber('game["fire"]', 0)
   ensureNumber('game["temperature"]', 0)
+  ensureNumber('game["fireValue"]', FireEnum.Dead)
+  ensureNumber('game["tempValue"]', TempEnum.Freezing)
 
-  // Combat
   ensureNumber('combat["enemyHP"]', 0)
   ensureNumber('combat["enemyMaxHP"]', 10)
 
-  // Perks
   if (typeof stateManager.get('character["perks"]') !== 'object') {
     stateManager.set('character["perks"]', {}, true)
   }
@@ -58,6 +190,9 @@ function ensureRoomDefaults(stateManager: StateManager) {
   }
   if (typeof stateManager.get('features["combatActive"]') !== 'boolean') {
     stateManager.set('features["combatActive"]', false, true)
+  }
+  if (typeof stateManager.get('game["buildings"]') !== 'object') {
+    stateManager.set('game["buildings"]', {}, true)
   }
 }
 
@@ -75,7 +210,6 @@ function tickRoom(stateManager: StateManager, tickCount: number) {
   let thirst = num(stateManager, 'character["thirst"]')
   let hp = num(stateManager, 'character["hp"]')
 
-  // Very simple fire model: fire burns down each second, temperature follows it.
   if (fire > 0) {
     fire = Math.max(0, fire - tickCount * 1)
     temperature = clamp(temperature + tickCount * 0.6, 0, 100)
@@ -83,7 +217,22 @@ function tickRoom(stateManager: StateManager, tickCount: number) {
     temperature = clamp(temperature - tickCount * 0.35, 0, 100)
   }
 
-  // Hunger and thirst rise with time.
+  // Update fire/temp enum values
+  let fireValue = FireEnum.Dead
+  if (fire > 60) fireValue = FireEnum.Roaring
+  else if (fire > 35) fireValue = FireEnum.Burning
+  else if (fire > 15) fireValue = FireEnum.Flickering
+  else if (fire > 0) fireValue = FireEnum.Smoldering
+
+  let tempValue = TempEnum.Freezing
+  if (temperature > 75) tempValue = TempEnum.Hot
+  else if (temperature > 50) tempValue = TempEnum.Warm
+  else if (temperature > 30) tempValue = TempEnum.Mild
+  else if (temperature > 10) tempValue = TempEnum.Cold
+
+  stateManager.set('game["fireValue"]', fireValue, true)
+  stateManager.set('game["tempValue"]', tempValue, true)
+
   hunger = hunger + tickCount * 0.18
   thirst = thirst + tickCount * 0.22
 
@@ -111,7 +260,7 @@ function tickRoom(stateManager: StateManager, tickCount: number) {
   }
 }
 
-// Actions (UI can call them directly).
+// --- Actions ---
 export function stokeFire(stateManager: StateManager) {
   const wood = num(stateManager, 'stores["wood"]')
   if (wood <= 0) return
@@ -126,7 +275,6 @@ export function stokeFire(stateManager: StateManager) {
 
 export function gatherWood(stateManager: StateManager) {
   stateManager.add('stores["wood"]', 1)
-  // Working in the dark makes you hungrier.
   stateManager.add('character["hunger"]', 2)
   stateManager.add('character["thirst"]', 1)
 }
@@ -151,7 +299,6 @@ export function eatMeat(stateManager: StateManager) {
 }
 
 export function hunt(stateManager: StateManager) {
-  // Simplified: one click gives you some meat but risks hunger/thirst.
   const wood = num(stateManager, 'stores["wood"]')
   if (wood <= 0) return
 
@@ -162,7 +309,6 @@ export function hunt(stateManager: StateManager) {
 }
 
 export function punch(stateManager: StateManager) {
-  // Minimal combat: damage enemy, enemy damages back if still alive.
   const enemyMax = num(stateManager, 'combat["enemyMaxHP"]')
   let enemyHP = num(stateManager, 'combat["enemyHP"]')
   if (enemyHP <= 0) enemyHP = enemyMax
@@ -179,7 +325,6 @@ export function punch(stateManager: StateManager) {
     stateManager.set('features["combatActive"]', false, false)
     stateManager.add('stores["meat"]', 1)
     stateManager.set('combat["enemyHP"]', 0, true)
-    // Keep enemyMaxHP as-is; next enemy comes from world/encounter.
     return
   }
 
@@ -200,4 +345,32 @@ export function buyBoxerPerk(stateManager: StateManager) {
   return true
 }
 
+export function buildCraftable(stateManager: StateManager, key: string): boolean {
+  const def = Craftables[key]
+  if (!def) return false
 
+  // Check maximum
+  if (def.maximum !== undefined) {
+    const current = num(stateManager, `game["buildings"]["${key}"]`)
+    if (current >= def.maximum) return false
+  }
+
+  // Check cost
+  for (const [resource, amount] of Object.entries(def.cost)) {
+    if (num(stateManager, `stores["${resource}"]`) < amount) return false
+  }
+
+  // Deduct cost
+  for (const [resource, amount] of Object.entries(def.cost)) {
+    stateManager.add(`stores["${resource}"]`, -amount, true)
+  }
+
+  // Add building/item
+  if (def.type === 'building') {
+    stateManager.add(`game["buildings"]["${key}"]`, 1)
+  } else {
+    stateManager.add(`stores["${key}"]`, 1)
+  }
+
+  return true
+}

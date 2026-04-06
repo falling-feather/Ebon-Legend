@@ -1,0 +1,33 @@
+.notifications {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  height: 700px;
+  width: 200px;
+  overflow: hidden;
+}
+
+.notifications .notification {
+  margin-bottom: 10px;
+}
+
+.notifyGradient {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 1) 100%
+  );
+  pointer-events: none;
+}
+
+/* Dark mode */
+body.darkMode .notifyGradient {
+  background: linear-gradient(
+    rgba(39, 40, 35, 0) 0%,
+    rgba(39, 40, 35, 1) 100%
+  );
+}

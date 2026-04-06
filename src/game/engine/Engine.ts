@@ -16,6 +16,10 @@ import {
 import { exportSaveCode as exportSaveCodeFn, importSaveCode as importSaveCodeFn } from '../state/save'
 import { CurrentGameStateSchema } from '../state/saveSchema'
 import { migrateSave } from '../state/migrations'
+import type { NotificationManager } from '../../ui/Notifications'
+import { EventManager } from '../events/EventManager'
+import { CombatManager } from '../events/CombatManager'
+import { EncounterManager } from '../events/EncounterManager'
 
 const SAVE_KEY = SAVE_STORAGE_KEY
 
@@ -23,10 +27,19 @@ export class Engine {
   readonly bus = new EventBus<GameEvents>()
   readonly stateManager: StateManager
   readonly router: Router
-  private readonly tickScheduler = new TickScheduler()
+  readonly eventManager: EventManager
+  readonly combatManager: CombatManager
+  readonly encounterManager: EncounterManager
+  private readonly tickScheduler: TickScheduler
 
   private autoSaveEnabled = true
   private initialized = false
+  private _doubleTime = false
+  notifications: NotificationManager | null = null
+
+  private timers: Map<number, { fn: () => void; remaining: number }> = new Map()
+  private intervals: Map<number, { fn: () => void; delay: number; remaining: number }> = new Map()
+  private nextTimerId = 1
 
   constructor() {
     const initialState = createInitialState()
@@ -43,6 +56,19 @@ export class Engine {
       ship: ShipModule,
       space: SpaceModule,
     })
+
+    this.tickScheduler = new TickScheduler()
+    this.eventManager = new EventManager(this)
+    this.combatManager = new CombatManager(this)
+    this.encounterManager = new EncounterManager(this)
+  }
+
+  get doubleTime() {
+    return this._doubleTime
+  }
+
+  set doubleTime(v: boolean) {
+    this._doubleTime = v
   }
 
   init() {
@@ -51,14 +77,30 @@ export class Engine {
 
     this.loadGame()
 
-    // Default: enter Room on first boot.
     if (this.router.getActiveScene() === null) {
       this.router.travelTo('room', this.stateManager.getState(), this.stateManager)
     }
 
-    // Start time-driven mechanics (income, timers, cooldowns).
     this.tickScheduler.start((tickCount) => {
       this.tick(tickCount)
+    })
+
+    this.loadEventPools()
+    this.eventManager.init()
+  }
+
+  private loadEventPools() {
+    import('../../content/events/globalEvents').then(({ globalEvents }) => {
+      this.eventManager.addToPool(globalEvents)
+    })
+    import('../../content/events/roomEvents').then(({ roomEvents }) => {
+      this.eventManager.addToPool(roomEvents)
+    })
+    import('../../content/events/outsideEvents').then(({ outsideEvents }) => {
+      this.eventManager.addToPool(outsideEvents)
+    })
+    import('../../content/events/encounters').then(({ encounterDefs }) => {
+      this.encounterManager.addEncounters(encounterDefs)
     })
   }
 
@@ -68,6 +110,37 @@ export class Engine {
 
   travelTo(scene: GameSceneId) {
     this.router.travelTo(scene, this.stateManager.getState(), this.stateManager)
+    if (this.notifications) {
+      this.notifications.setActiveModule(scene)
+      this.notifications.printQueue(scene)
+    }
+  }
+
+  notify(module: string, text: string, noQueue = false) {
+    this.notifications?.notify(module, text, noQueue)
+  }
+
+  // Engine-level setTimeout with doubleTime support
+  setTimeout(fn: () => void, ms: number, skipDouble = false): number {
+    const effective = (!skipDouble && this._doubleTime) ? ms / 2 : ms
+    const id = this.nextTimerId++
+    this.timers.set(id, { fn, remaining: effective })
+    return id
+  }
+
+  clearTimeout(id: number) {
+    this.timers.delete(id)
+  }
+
+  setInterval(fn: () => void, ms: number, skipDouble = false): number {
+    const effective = (!skipDouble && this._doubleTime) ? ms / 2 : ms
+    const id = this.nextTimerId++
+    this.intervals.set(id, { fn, delay: effective, remaining: effective })
+    return id
+  }
+
+  clearInterval(id: number) {
+    this.intervals.delete(id)
   }
 
   saveGame() {
@@ -77,7 +150,7 @@ export class Engine {
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(this.stateManager.getState()))
     } catch {
-      // ignore quota errors for now
+      // ignore quota errors
     }
   }
 
@@ -97,18 +170,15 @@ export class Engine {
 
       this.stateManager.setState(migrateSave(validated.data))
     } catch {
-      // corrupted save => start fresh
       this.stateManager.setState(createInitialState())
     }
   }
 
-  // Expose for UI / future save-import-export.
   setAutoSaveEnabled(enabled: boolean) {
     this.autoSaveEnabled = enabled
   }
 
   exportSaveCode(): string {
-    // Keep storage in sync before exporting.
     this.saveGame()
     return exportSaveCodeFn(this.getState())
   }
@@ -134,9 +204,27 @@ export class Engine {
   }
 
   private tick(tickCount: number) {
+    const tickMs = tickCount * 1000
+
+    // Process engine timers
+    for (const [id, timer] of this.timers) {
+      timer.remaining -= tickMs
+      if (timer.remaining <= 0) {
+        this.timers.delete(id)
+        timer.fn()
+      }
+    }
+
+    // Process engine intervals
+    for (const [, interval] of this.intervals) {
+      interval.remaining -= tickMs
+      while (interval.remaining <= 0) {
+        interval.fn()
+        interval.remaining += interval.delay
+      }
+    }
+
     this.router.tick(tickCount, this.stateManager)
-    // Income production is the earliest required loop to make the game feel alive.
-    // It processes when `income[source].timeLeft <= 0` then applies `stores` delta.
     this.collectIncome(tickCount)
     this.decrementRecordNumbers('timers', tickCount)
     this.decrementRecordNumbers('cooldown', tickCount)
@@ -176,16 +264,13 @@ export class Engine {
       timeLeft -= tickCount
       let changed = false
 
-      // When timeLeft is <= 0, attempt collection and then reschedule.
       while (timeLeft <= 0) {
         if (!storesRecord) {
-          // If there's no stores definition, stop rescheduling to avoid an infinite loop.
           timeLeft = 0
           changed = true
           break
         }
 
-        // Replicate original behavior: only apply the store delta if it won't make stores negative.
         let canApply = true
         const deltas: Record<string, number> = {}
 
@@ -208,13 +293,7 @@ export class Engine {
           }
         }
 
-        if (delay == null) {
-          timeLeft = 0
-          changed = true
-          break
-        }
-
-        if (delay <= 0) {
+        if (delay == null || delay <= 0) {
           timeLeft = 0
           changed = true
           break
@@ -246,4 +325,3 @@ export class Engine {
     }
   }
 }
-

@@ -1,0 +1,55 @@
+.storesContainer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 5;
+}
+
+.storesBox {
+  width: 200px;
+  border: 1px solid black;
+  padding: 5px 10px;
+  position: relative;
+  margin-bottom: 10px;
+  background: white;
+}
+
+.storesBox::before {
+  content: attr(data-legend);
+  position: absolute;
+  top: -10px;
+  left: 5px;
+  background: white;
+  padding: 0 5px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.storeRow {
+  overflow: hidden;
+  padding: 1px 0;
+}
+
+.storeRow .row_key {
+  clear: both;
+  float: left;
+}
+
+.storeRow .row_val {
+  float: right;
+}
+
+.clear {
+  clear: both;
+}
+
+/* Dark mode */
+body.darkMode .storesBox {
+  border-color: #b3b0aa;
+  background: #272823;
+}
+
+body.darkMode .storesBox::before {
+  background: #272823;
+  color: #b3b0aa;
+}
