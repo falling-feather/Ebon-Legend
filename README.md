@@ -71,6 +71,19 @@ npm run preview
 
 ## 部署（静态站点）
 
+### 服务器 / 本机「零命令」一键跑起来
+
+脚本会依次：**安装依赖 → `npm run build` → `vite preview --host`**（默认 **4173** 端口，监听所有网卡，便于公网 / 局域网访问）。
+
+| 环境 | 操作 |
+| --- | --- |
+| Windows | 双击 **`scripts\一键部署并启动.cmd`**（已装过依赖可 **`一键部署并启动.cmd skip`**） |
+| Linux | 仓库根目录执行 **`chmod +x scripts/deploy-and-serve.sh`**，再 **`./scripts/deploy-and-serve.sh`**（或末尾加 **`skip`**） |
+
+关闭终端窗口或 `Ctrl+C` 即停止服务。生产环境长期运行建议把 **`dist/`** 交给 Nginx/Caddy 等托管，而不是长期用 `vite preview`。
+
+---
+
 构建产物为纯静态文件，任意静态托管即可。
 
 1. **构建**
